@@ -7,6 +7,8 @@ export const cleanName = (value) => {
   return /^[\p{L}\p{N} _-]{3,16}$/u.test(name) ? name : null;
 };
 
+export const validPassword = (value) => typeof value === 'string' && value.length >= 8 && value.length <= 72;
+
 export function playBall(pick, random = Math.random) {
   const outcome = String(simulateOver(random)[0]);
   const chance = BALL.find(([o]) => String(o) === pick)[1];
