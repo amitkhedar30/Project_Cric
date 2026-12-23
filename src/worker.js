@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { listTtl, readFeed, canOpenScorecard, normalise } from './feed.js';
+import { SESSION_DAYS } from './game.js';
 export { Game } from './game.js';
 
 export class Feed extends DurableObject {
@@ -44,15 +45,25 @@ const json = (body, status = 200) => Response.json(body, { status, headers: { 'c
 
 async function game(request, env, action) {
   const stub = env.GAME.get(env.GAME.idFromName('global'));
-  const token = request.headers.get('authorization')?.replace(/^Bearer /, '') ?? '';
+  const token = request.headers.get('cookie')?.match(/(?:^|;\s*)session=([0-9a-f]{64})/)?.[1] ?? '';
+  const ip = request.headers.get('cf-connecting-ip') ?? 'local';
   const post = request.method === 'POST';
+  // Requiring JSON stops other sites' plain forms from acting for a signed-in player.
+  if (post && !request.headers.get('content-type')?.startsWith('application/json')) return json({ error: 'Send JSON.' }, 415);
   const body = post ? await request.json().catch(() => null) : null;
   let result;
   if (!post && action === 'leaderboard') result = await stub.leaderboard();
   else if (!post && action === 'me') result = await stub.me(token);
-  else if (post && action === 'join') result = await stub.join(body?.name, request.headers.get('cf-connecting-ip') ?? 'local');
+  else if (post && action === 'signup') result = await stub.signup(body?.name, body?.password, ip);
+  else if (post && action === 'login') result = await stub.login(body?.name, body?.password, ip);
+  else if (post && action === 'logout') result = await stub.logout(token);
   else if (post && action === 'predict') result = await stub.predict(token, body?.pick);
   else return json({ error: 'Not found' }, 404);
-  const { status = 200, ...payload } = result;
-  return json(payload, status);
+  const { status = 200, token: session, ...payload } = result;
+  const response = json(payload, status);
+  if (session) response.headers.set('set-cookie', cookie(session, SESSION_DAYS * 86400));
+  if (action === 'logout') response.headers.set('set-cookie', cookie('', 0));
+  return response;
 }
+
+const cookie = (value, age) => `session=${value}; Path=/api/game; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;

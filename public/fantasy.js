@@ -1,40 +1,45 @@
 import { BALL, points } from './scoring.js';
 
 const $ = (id) => document.getElementById(id);
-const KEY = 'overcall-player';
 const LABELS = { 0: 'Dot', 1: '1 run', 2: '2 runs', 4: 'Four', 6: 'Six', W: 'Wicket' };
-let token = null;
-try { token = localStorage.getItem(KEY); } catch { /* The player then lasts for this visit only. */ }
+const signed = (n) => `${n > 0 ? '+' : ''}${n}`;
 
+// The session is an HttpOnly cookie, so this script never sees it.
 async function api(path, body) {
   try {
-    const response = await fetch(`/api/game/${path}`, {
-      method: body ? 'POST' : 'GET',
-      headers: { ...(token && { authorization: `Bearer ${token}` }), ...(body && { 'content-type': 'application/json' }) },
-      body: body && JSON.stringify(body),
+    const response = await fetch(`/api/game/${path}`, body && {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
     });
-    return await response.json();
+    return { ...(await response.json()), httpStatus: response.status };
   } catch {
     return { error: 'Could not reach the game. Try again.' };
   }
 }
 
-function showPlayer(player) {
-  $('join-form').hidden = Boolean(player);
+const row = (cells) => {
+  const tr = document.createElement('tr');
+  cells.forEach((value) => tr.insertCell().textContent = value);
+  return tr;
+};
+
+function show({ player, history = [] }) {
+  $('auth').hidden = Boolean(player);
   $('game').hidden = !player;
-  if (!player) return;
-  $('player-name').textContent = player.name;
-  $('player-points').textContent = player.points;
-  $('player-balls').textContent = player.balls;
+  $('progress').hidden = !player;
+  $('account').textContent = player ? player.name : 'Sign in';
+  // Clear the last player's details when signing out.
+  if (!player) $('ball-result').textContent = '';
+  $('player-name').textContent = player?.name ?? '';
+  $('player-points').textContent = player?.points ?? '';
+  $('player-balls').textContent = player?.balls ?? '';
+  $('player-accuracy').textContent = player?.balls ? `${Math.round(player.correct / player.balls * 100)}%` : '—';
+  $('player-rank').textContent = player?.rank ? `#${player.rank}` : '—';
+  $('history-rows').replaceChildren(...history.map((h) => row([LABELS[h.pick], LABELS[h.outcome], signed(h.gained)])));
 }
 
 async function loadBoard() {
   const { players, error } = await api('leaderboard');
-  const rows = (players ?? []).map((p, i) => {
-    const tr = document.createElement('tr');
-    [i + 1, p.name, p.balls, p.points].forEach((value) => tr.insertCell().textContent = value);
-    return tr;
-  });
+  const rows = (players ?? []).map((p, i) => row([i + 1, p.name, p.points]));
   $('leader-rows').replaceChildren(...rows);
   $('leader-note').textContent = error ?? (rows.length ? '' : 'No balls played yet. Be the first.');
 }
@@ -56,24 +61,35 @@ $('picks').addEventListener('click', async (event) => {
   buttons.forEach((b) => b.disabled = true);
   const result = await api('predict', { pick: button.dataset.pick });
   if (result.player) {
-    showPlayer(result.player);
-    $('ball-result').textContent = `${LABELS[result.outcome]}! ${result.gained > 0 ? '+' : ''}${result.gained} points.`;
+    show(result);
+    $('ball-result').textContent = `${LABELS[result.outcome]}! ${signed(result.gained)} points.`;
     $('ball-result').classList.toggle('lost', result.gained < 0);
     loadBoard();
-  } else $('ball-result').textContent = result.error;
+  } else if (result.httpStatus === 401) show({});
+  else $('ball-result').textContent = result.error;
   setTimeout(() => buttons.forEach((b) => b.disabled = false), 1500);
 });
 
-$('join-form').addEventListener('submit', async (event) => {
+$('auth-form').addEventListener('submit', async (event) => {
   event.preventDefault();
-  const result = await api('join', { name: $('join-name').value });
-  $('join-error').textContent = result.error ?? '';
-  if (!result.token) return;
-  token = result.token;
-  try { localStorage.setItem(KEY, token); } catch { /* ignore */ }
-  showPlayer(result.player);
+  const action = event.submitter?.value === 'signup' ? 'signup' : 'login';
+  const result = await api(action, { name: $('auth-name').value, password: $('auth-password').value });
+  $('auth-error').textContent = result.error ?? '';
+  if (!result.player) return;
+  $('auth-form').reset();
+  show(result);
+  loadBoard();
 });
 
+$('logout').addEventListener('click', async () => {
+  const result = await api('logout', {});
+  if (result.httpStatus === 200) show({});
+  else $('ball-result').textContent = 'Could not sign out. Try again.';
+});
+
+const openFantasy = () => document.querySelector('[data-view="fantasy"]').click();
 document.querySelector('[data-view="fantasy"]').addEventListener('click', loadBoard);
+$('account').addEventListener('click', openFantasy);
+try { localStorage.removeItem('overcall-player'); } catch { /* Old name-only accounts are no longer used. */ }
 loadBoard();
-if (token) api('me').then((result) => showPlayer(result.player)); else showPlayer(null);
+api('me').then(show);
