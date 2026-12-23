@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { listTtl, readFeed, canOpenScorecard, normalise } from './feed.js';
+export { Game } from './game.js';
 
 export class Feed extends DurableObject {
   inflight = new Map();
@@ -30,6 +31,7 @@ export class Feed extends DurableObject {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/game/')) return game(request, env, url.pathname.slice('/api/game/'.length));
     if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
     const feed = env.FEED.get(env.FEED.idFromName('global'));
     if (url.pathname === '/api/matches') return json(await feed.matches());
@@ -39,3 +41,18 @@ export default {
 };
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
+
+async function game(request, env, action) {
+  const stub = env.GAME.get(env.GAME.idFromName('global'));
+  const token = request.headers.get('authorization')?.replace(/^Bearer /, '') ?? '';
+  const post = request.method === 'POST';
+  const body = post ? await request.json().catch(() => null) : null;
+  let result;
+  if (!post && action === 'leaderboard') result = await stub.leaderboard();
+  else if (!post && action === 'me') result = await stub.me(token);
+  else if (post && action === 'join') result = await stub.join(body?.name, request.headers.get('cf-connecting-ip') ?? 'local');
+  else if (post && action === 'predict') result = await stub.predict(token, body?.pick);
+  else return json({ error: 'Not found' }, 404);
+  const { status = 200, ...payload } = result;
+  return json(payload, status);
+}

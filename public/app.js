@@ -75,9 +75,9 @@ $('reset-match').addEventListener('click', () => {
 });
 
 document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => {
-  const practice = tab.dataset.view === 'practice';
+  const fantasy = tab.dataset.view === 'fantasy';
   document.querySelectorAll('.tab').forEach((item) => { const active = item === tab; item.classList.toggle('active', active); item.setAttribute('aria-selected', String(active)); });
-  $('scoreboard-view').hidden = practice; $('practice-view').hidden = !practice;
+  $('scoreboard-view').hidden = fantasy; $('fantasy-view').hidden = !fantasy;
 }));
 
 // Overcall practice mode
@@ -97,7 +97,7 @@ $('play').addEventListener('click', () => {
   const gained = Object.keys(options).reduce((sum, name) => { const option = options[name][picked(name).value]; return sum + points(option.p, option.hit(runs, fell)); }, 0);
   score += gained; showBalls(balls); $('score').textContent = score;
   $('result').textContent = `${runs} runs, ${fell ? 'wicket fell' : 'no wicket'}. You got ${gained} points.`;
-  document.querySelectorAll('#practice-view input').forEach((input) => { input.checked = false; }); $('play').disabled = true;
+  document.querySelectorAll('#fantasy-view input[type=radio]').forEach((input) => { input.checked = false; }); $('play').disabled = true;
 });
 renderScoreboard();
 
