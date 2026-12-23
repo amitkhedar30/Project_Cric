@@ -13,13 +13,19 @@
 <body>
   <header class="topbar"><a class="brand" href="#top"><span class="brand-mark">O</span> OVERCALL</a><span class="topbar-note">CRICKET, BALL BY BALL</span></header>
   <main id="top">
-    <section class="intro"><div><p class="eyebrow">YOUR CRICKET CENTRE</p><h1>Follow every run.</h1><p class="intro-copy">Keep a live score at the ground, then test your over predictions.</p></div><div class="intro-ball" aria-hidden="true">●</div></section>
-    <nav class="tabs" aria-label="Cricket features"><button class="tab active" data-view="scoreboard" aria-selected="true">Scoreboard</button><button class="tab" data-view="practice" aria-selected="false">Overcall practice</button></nav>
+    <section class="intro"><div><p class="eyebrow">YOUR CRICKET CENTRE</p><h1>Follow every run.</h1><p class="intro-copy">Live match scores, right here. Then test your over predictions.</p></div><div class="intro-ball" aria-hidden="true">●</div></section>
+    <nav class="tabs" aria-label="Cricket features"><button class="tab active" data-view="live" aria-selected="true">Live scores</button><button class="tab" data-view="scoreboard" aria-selected="false">Scorekeeper</button><button class="tab" data-view="practice" aria-selected="false">Overcall practice</button></nav>
+
+    <section id="live-view" class="view">
+      <div class="section-heading"><div><p class="eyebrow">REAL MATCH CENTRE</p><h2>Cricket scores</h2></div><button id="refresh-matches" class="refresh-button" type="button"><span aria-hidden="true">↻</span> Refresh</button></div>
+      <div class="live-toolbar"><div class="filter-tabs" role="group" aria-label="Filter matches"><button class="filter active" data-filter="live">Live</button><button class="filter" data-filter="upcoming">Upcoming</button><button class="filter" data-filter="all">All matches</button></div><span id="feed-updated" class="feed-updated">Connecting to live scores…</span></div>
+      <label class="match-search"><span aria-hidden="true">⌕</span><input id="match-search" type="search" placeholder="Search teams or tournaments" autocomplete="off"></label>
+      <div id="live-matches" class="match-list" aria-live="polite"><div class="feed-message"><span class="loading-spinner"></span> Loading live matches…</div></div>
+      <p class="feed-credit">Live score data by <a href="https://cricketdata.org/" target="_blank" rel="noopener noreferrer">Cricket Data</a>.</p>
+    </section>
 
     <section id="scoreboard-view" class="view">
-      <div class="section-heading"><div><p class="eyebrow">LIVE CRICKET DATA</p><h2>Current matches</h2></div><span class="live-pill"><i></i> LIVE FEED</span></div>
-      <article class="live-feed-card card"><div id="cricket-live-widget" aria-label="Live cricket scores"><script src="https://cdorgapi.b-cdn.net/widgets/matchlist.js"></script></div><p class="feed-credit">Live scores and fixtures by <a href="https://cricketdata.org/" target="_blank" rel="noopener noreferrer">Cricket Data</a></p></article>
-      <div class="section-heading manual-heading"><div><p class="eyebrow">SCORING DESK</p><h2>Score a local match</h2></div></div>
+      <div class="section-heading"><div><p class="eyebrow">SCORING DESK</p><h2>Score a local match</h2></div></div>
       <div class="match-setup card"><label>Batting team<input id="batting-team" maxlength="24" value="Home XI" aria-label="Batting team"></label><span class="vs">vs</span><label>Bowling team<input id="bowling-team" maxlength="24" value="Away XI" aria-label="Bowling team"></label><label class="format-label">Format<select id="match-format"><option value="20">T20 · 20 overs</option><option value="50">ODI · 50 overs</option><option value="90">Test · 90 overs/day</option></select></label></div>
       <article class="scorecard card" aria-live="polite">
         <div class="scorecard-top"><div><p class="eyebrow" id="innings-label">1ST INNINGS</p><h2 id="team-name">Home XI</h2></div><button id="reset-match" class="text-button" type="button">Reset match</button></div>
