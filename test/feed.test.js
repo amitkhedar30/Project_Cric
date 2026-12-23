@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFeed, listTtl, canOpenScorecard } from '../src/feed.js';
+import { readFeed, listTtl, canOpenScorecard, normalise } from '../src/feed.js';
 
 const memory = () => { const m = new Map(); return { get: async (k) => m.get(k), put: async (k, v) => { m.set(k, v); } }; };
 const ok = async () => ({ json: async () => ({ status: 'success', data: [{ id: 'a' }] }) });
@@ -30,7 +30,14 @@ test('a failed refresh keeps the old scores', async () => {
 });
 
 test('refresh is faster during live play, and only known matches open', () => {
-  assert.ok(listTtl([{ matchStarted: true, matchEnded: false }]) < listTtl([]));
-  assert.ok(canOpenScorecard([{ id: 'a', matchStarted: true }], 'a'));
-  assert.ok(!canOpenScorecard([{ id: 'a', matchStarted: true }], 'zzz'));
+  assert.ok(listTtl([{ group: 'live' }]) < listTtl([]));
+  assert.ok(canOpenScorecard([{ id: 'a', group: 'live' }], 'a'));
+  assert.ok(!canOpenScorecard([{ id: 'a', group: 'live' }], 'zzz'));
+});
+
+test('fixtures are grouped, soonest first', () => {
+  const row = (id, ms, day) => ({ id, ms, t1: 'A', t2: 'B', t1s: '', t2s: '', dateTimeGMT: `2026-12-${day}T09:00:00` });
+  const matches = normalise([row('later', 'fixture', 28), row('done', 'result', 20), row('soon', 'fixture', 24), row('now', 'live', 23)]);
+  assert.deepEqual(matches.map((m) => m.id), ['now', 'soon', 'later', 'done']);
+  assert.deepEqual(matches.map((m) => m.group), ['live', 'upcoming', 'upcoming', 'recent']);
 });

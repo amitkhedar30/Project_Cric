@@ -11,21 +11,20 @@ const el = (tag, cls, text) => {
   if (text !== undefined) node.textContent = text;
   return node;
 };
-const group = (m) => (!m.matchStarted ? 'upcoming' : m.matchEnded ? 'recent' : 'live');
 const startTime = (m) => m.dateTimeGMT
   ? new Date(`${m.dateTimeGMT.replace(/Z$/, '')}Z`).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
-  : m.date || '';
+  : 'soon';
 
 function matchCard(m) {
   const card = el('article', 'match card');
-  card.append(el('p', 'eyebrow', [m.matchType?.toUpperCase(), m.venue].filter(Boolean).join(' · ')), el('h3', '', m.name));
+  card.append(el('p', 'eyebrow', [m.matchType?.toUpperCase(), m.series].filter(Boolean).join(' · ')), el('h3', '', m.name));
   for (const inning of m.score ?? []) {
     const row = el('p', 'inning');
-    row.append(el('span', '', inning.inning), el('b', '', `${inning.r}/${inning.w} (${inning.o})`));
+    row.append(el('span', '', inning.team), el('b', '', inning.text));
     card.append(row);
   }
-  card.append(el('p', `match-note ${group(m)}`, group(m) === 'upcoming' ? `Starts ${startTime(m)}` : m.status));
-  if (m.matchStarted) {
+  card.append(el('p', `match-note ${m.group}`, m.group === 'upcoming' ? `Starts ${startTime(m)}` : m.status));
+  if (m.group !== 'upcoming') {
     const button = el('button', 'text-button', openId === m.id ? 'Hide scorecard' : 'Scorecard');
     button.type = 'button';
     button.setAttribute('aria-expanded', String(openId === m.id));
@@ -79,7 +78,7 @@ function render() {
     b.classList.toggle('active', b.dataset.filter === filter);
     b.setAttribute('aria-pressed', String(b.dataset.filter === filter));
   });
-  const shown = matches.filter((m) => group(m) === filter);
+  const shown = matches.filter((m) => m.group === filter);
   box.replaceChildren(...(shown.length ? shown.map(matchCard) : [el('p', 'empty card', `No ${filter} matches right now.`)]));
 }
 
@@ -87,7 +86,7 @@ async function load() {
   try {
     const body = await (await fetch('/api/matches')).json();
     matches = body.data ?? [];
-    if (!chosen && matches.length) filter = ['live', 'recent', 'upcoming'].find((f) => matches.some((m) => group(m) === f));
+    if (!chosen && matches.length) filter = matches[0].group;
     const time = body.updatedAt ? `Updated ${new Date(body.updatedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}` : '';
     note.textContent = [time, body.error].filter(Boolean).join(' · ');
     if (body.data) render();

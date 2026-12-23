@@ -1,16 +1,32 @@
 const API = 'https://api.cricapi.com/v1/';
 const MINUTE = 60_000;
 
-export const isLive = (m) => Boolean(m.matchStarted && !m.matchEnded);
+const GROUPS = { live: 'live', result: 'recent', fixture: 'upcoming' };
+const PER_GROUP = 60;
+const time = (m) => Date.parse(`${String(m.dateTimeGMT).replace(/Z$/, '')}Z`) || 0;
+
+// The score feed covers live matches, a week of fixtures and a week of results.
+export function normalise(rows) {
+  const matches = rows.filter((r) => GROUPS[r.ms]).map((r) => ({
+    id: r.id, group: GROUPS[r.ms], name: `${r.t1} vs ${r.t2}`, series: r.series, matchType: r.matchType,
+    status: r.status, dateTimeGMT: r.dateTimeGMT,
+    score: [[r.t1, r.t1s], [r.t2, r.t2s]].filter(([, text]) => text).map(([team, text]) => ({ team, text })),
+  }));
+  // Soonest fixtures first; newest results first.
+  return ['live', 'upcoming', 'recent'].flatMap((group) => matches
+    .filter((m) => m.group === group)
+    .sort((a, b) => (group === 'upcoming' ? time(a) - time(b) : time(b) - time(a)))
+    .slice(0, PER_GROUP));
+}
 
 // Refresh often only while something is being played.
-export const listTtl = (matches) => (matches.some(isLive) ? 5 : 30) * MINUTE;
+export const listTtl = (matches) => (matches.some((m) => m.group === 'live') ? 5 : 30) * MINUTE;
 
 export const canOpenScorecard = (matches, id) =>
-  Array.isArray(matches) && matches.some((m) => m.id === id && m.matchStarted);
+  Array.isArray(matches) && matches.some((m) => m.id === id && m.group !== 'upcoming');
 
 // Returns cached data while fresh; otherwise spends one request from the daily budget.
-export async function readFeed({ store, env, key, path, params, ttl, limit, cardLimit, now = Date.now(), fetcher = fetch }) {
+export async function readFeed({ store, env, key, path, params, ttl, limit, cardLimit, map = (data) => data, now = Date.now(), fetcher = fetch }) {
   const cached = await store.get(key);
   const answer = (entry, error = entry?.error) => ({ data: entry?.data ?? null, updatedAt: entry?.updatedAt ?? null, error: error ?? null });
   if (cached && now < cached.expires) return answer(cached);
@@ -31,7 +47,8 @@ export async function readFeed({ store, env, key, path, params, ttl, limit, card
     const response = await fetcher(url.toString(), { signal: AbortSignal.timeout(8000) });
     const body = await response.json();
     if (body.status !== 'success' || !body.data) throw new Error(body.reason || 'The provider sent no data.');
-    entry = { data: body.data, updatedAt: now, expires: now + ttl(body.data) };
+    const data = map(body.data);
+    entry = { data, updatedAt: now, expires: now + ttl(data) };
   } catch (cause) {
     console.error(`${path}: ${String(cause.message).replaceAll(env.CRIC_API_KEY, '***')}`);
     // Keep the old data and wait before retrying, so failures don't drain the budget.
