@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b2f">
-  <title>Overcall — Cricket scores and predictions</title>
+  <title>Overcall — Cricket scores and fantasy</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
@@ -13,8 +13,8 @@
 <body>
   <header class="topbar"><a class="brand" href="#top"><span class="brand-mark">O</span> OVERCALL</a><span class="topbar-note">CRICKET, BALL BY BALL</span></header>
   <main id="top">
-    <section class="intro"><div><p class="eyebrow">YOUR CRICKET CENTRE</p><h1>Follow every run.</h1><p class="intro-copy">Keep a live score at the ground, then test your over predictions.</p></div><div class="intro-ball" aria-hidden="true">●</div></section>
-    <nav class="tabs" aria-label="Cricket features"><button class="tab active" data-view="scoreboard" aria-selected="true">Scoreboard</button><button class="tab" data-view="practice" aria-selected="false">Overcall practice</button></nav>
+    <section class="intro"><div><p class="eyebrow">YOUR CRICKET CENTRE</p><h1>Follow every run.</h1><p class="intro-copy">Keep a live score at the ground, then call the next ball.</p></div><div class="intro-ball" aria-hidden="true">●</div></section>
+    <nav class="tabs" aria-label="Cricket features"><button class="tab active" data-view="scoreboard" aria-selected="true">Scores</button><button class="tab" data-view="fantasy" aria-selected="false">Fantasy</button></nav>
 
     <section id="scoreboard-view" class="view">
       <div class="section-heading"><div><p class="eyebrow">LIVE CRICKET DATA</p><h2>Current matches</h2></div><span class="live-pill"><i></i> AUTO REFRESH</span></div>
@@ -35,14 +35,21 @@
       <p class="local-note"><span aria-hidden="true">◉</span> Scores save on this device automatically.</p>
     </section>
 
-    <section id="practice-view" class="view" hidden>
-      <div class="section-heading"><div><p class="eyebrow">PREDICT THE NEXT OVER</p><h2>Overcall practice</h2></div><div class="points-chip">POINTS <b id="score">0</b></div></div>
+    <section id="fantasy-view" class="view" hidden>
+      <div class="section-heading"><div><p class="eyebrow">CALL THE NEXT BALL</p><h2>Fantasy</h2></div></div>
+      <article class="card game-card">
+        <form id="join-form" hidden><label for="join-name">Pick a player name to join the leaderboard</label><div class="join-row"><input id="join-name" minlength="3" maxlength="16" required autocomplete="nickname"><button class="secondary-button">Join</button></div><p id="join-error" class="join-error" role="alert"></p></form>
+        <div id="game" hidden><p class="player-line"><b id="player-name"></b><span><b id="player-points">0</b> points · balls played: <span id="player-balls">0</span></span></p><p class="practice-intro">What happens on the next ball? A right call adds points, a wrong one takes them away. Balls are simulated.</p><div id="picks" class="picks"></div><p id="ball-result" class="practice-result" aria-live="polite"></p></div>
+      </article>
+      <article class="card game-card"><h3>Leaderboard</h3><table class="leaderboard"><thead><tr><th>#</th><th>Player</th><th>Balls</th><th>Points</th></tr></thead><tbody id="leader-rows"></tbody></table><p id="leader-note" class="practice-intro"></p></article>
+      <div class="section-heading"><div><p class="eyebrow">NOT RANKED</p><h2>Over practice</h2></div><div class="points-chip">POINTS <b id="score">0</b></div></div>
       <article class="practice-card card"><p class="practice-intro">Pick the run range and whether a wicket will fall. Rarer calls earn more.</p><ol id="balls" class="practice-balls" aria-label="Simulated over"></ol><fieldset id="runs"><legend>How many runs?</legend></fieldset><fieldset id="wicket"><legend>Will a wicket fall?</legend></fieldset><button id="play" class="primary-button" disabled>Lock picks and play over</button><p id="result" aria-live="polite" class="practice-result"></p></article>
     </section>
   </main>
   <footer>OVER BY OVER, YOUR WAY.</footer>
   <script type="module" src="app.js"></script>
   <script type="module" src="live.js"></script>
+  <script type="module" src="fantasy.js"></script>
 </body>
 </html>
 

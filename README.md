@@ -23,6 +23,10 @@ Worker, go to Settings > Variables and Secrets, and add a secret named `CRIC_API
 The free plan allows 100 requests a day, so the Worker caches results (5 minutes during live play,
 30 minutes otherwise) and stops at 95. For local runs, put the key in `.dev.vars`.
 
+## Fantasy
+Players join with a name; a token kept in their browser identifies them. The server simulates each ball,
+scores the call and keeps the leaderboard. Limits: 120 balls per player a day, 5 new players per network a day.
+Points have no money or prize value.
+
 ## Not built yet
-Ball-by-ball commentary, login, saved scores, server-side lock times, ratings, leaderboard.
-Overcall scores are computed in the browser, so move scoring to the server before any leaderboard.
+Passwords or account recovery, real ball-by-ball data, ball-by-ball commentary, name moderation.

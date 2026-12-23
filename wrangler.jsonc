@@ -3,7 +3,7 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-23",
   "assets": { "directory": "./public" },
-  "durable_objects": { "bindings": [{ "name": "FEED", "class_name": "Feed" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Feed"] }],
+  "durable_objects": { "bindings": [{ "name": "FEED", "class_name": "Feed" }, { "name": "GAME", "class_name": "Game" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Feed"] }, { "tag": "v2", "new_sqlite_classes": ["Game"] }],
   "observability": { "enabled": true }
 }
