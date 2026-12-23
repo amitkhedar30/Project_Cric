@@ -17,8 +17,10 @@
     <nav class="tabs" aria-label="Cricket features"><button class="tab active" data-view="scoreboard" aria-selected="true">Scoreboard</button><button class="tab" data-view="practice" aria-selected="false">Overcall practice</button></nav>
 
     <section id="scoreboard-view" class="view">
-      <div class="section-heading"><div><p class="eyebrow">LIVE CRICKET DATA</p><h2>Current matches</h2></div><span class="live-pill"><i></i> LIVE FEED</span></div>
-      <article class="live-feed-card card"><div id="cricket-live-widget" aria-label="Live cricket scores"><script src="https://cdorgapi.b-cdn.net/widgets/matchlist.js"></script></div><p class="feed-credit">Live scores and fixtures by <a href="https://cricketdata.org/" target="_blank" rel="noopener noreferrer">Cricket Data</a></p></article>
+      <div class="section-heading"><div><p class="eyebrow">LIVE CRICKET DATA</p><h2>Current matches</h2></div><span class="live-pill"><i></i> AUTO REFRESH</span></div>
+      <div class="filters" role="group" aria-label="Match status"><button type="button" class="filter active" data-filter="live">Live</button><button type="button" class="filter" data-filter="recent">Recent</button><button type="button" class="filter" data-filter="upcoming">Upcoming</button></div>
+      <div id="live-matches" class="matches"><p class="empty card">Loading scores…</p></div>
+      <p class="feed-credit"><span id="live-note" aria-live="polite"></span> · Data by <a href="https://cricketdata.org/" target="_blank" rel="noopener noreferrer">Cricket Data</a></p>
       <div class="section-heading manual-heading"><div><p class="eyebrow">SCORING DESK</p><h2>Score a local match</h2></div></div>
       <div class="match-setup card"><label>Batting team<input id="batting-team" maxlength="24" value="Home XI" aria-label="Batting team"></label><span class="vs">vs</span><label>Bowling team<input id="bowling-team" maxlength="24" value="Away XI" aria-label="Bowling team"></label><label class="format-label">Format<select id="match-format"><option value="20">T20 · 20 overs</option><option value="50">ODI · 50 overs</option><option value="90">Test · 90 overs/day</option></select></label></div>
       <article class="scorecard card" aria-live="polite">
@@ -40,6 +42,7 @@
   </main>
   <footer>OVER BY OVER, YOUR WAY.</footer>
   <script type="module" src="app.js"></script>
+  <script type="module" src="live.js"></script>
 </body>
 </html>
 
