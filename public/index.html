@@ -17,7 +17,9 @@
     <nav class="tabs" aria-label="Cricket features"><button class="tab active" data-view="scoreboard" aria-selected="true">Scoreboard</button><button class="tab" data-view="practice" aria-selected="false">Overcall practice</button></nav>
 
     <section id="scoreboard-view" class="view">
-      <div class="section-heading"><div><p class="eyebrow">SCORING DESK</p><h2>Live match</h2></div><span class="live-pill"><i></i> IN PROGRESS</span></div>
+      <div class="section-heading"><div><p class="eyebrow">LIVE CRICKET DATA</p><h2>Current matches</h2></div><span class="live-pill"><i></i> LIVE FEED</span></div>
+      <article class="live-feed-card card"><div id="cricket-live-widget" aria-label="Live cricket scores"><script src="https://cdorgapi.b-cdn.net/widgets/matchlist.js"></script></div><p class="feed-credit">Live scores and fixtures by <a href="https://cricketdata.org/" target="_blank" rel="noopener noreferrer">Cricket Data</a></p></article>
+      <div class="section-heading manual-heading"><div><p class="eyebrow">SCORING DESK</p><h2>Score a local match</h2></div></div>
       <div class="match-setup card"><label>Batting team<input id="batting-team" maxlength="24" value="Home XI" aria-label="Batting team"></label><span class="vs">vs</span><label>Bowling team<input id="bowling-team" maxlength="24" value="Away XI" aria-label="Bowling team"></label><label class="format-label">Format<select id="match-format"><option value="20">T20 · 20 overs</option><option value="50">ODI · 50 overs</option><option value="90">Test · 90 overs/day</option></select></label></div>
       <article class="scorecard card" aria-live="polite">
         <div class="scorecard-top"><div><p class="eyebrow" id="innings-label">1ST INNINGS</p><h2 id="team-name">Home XI</h2></div><button id="reset-match" class="text-button" type="button">Reset match</button></div>
