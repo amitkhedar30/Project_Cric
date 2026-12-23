@@ -26,6 +26,8 @@ function show({ player, history = [] }) {
   $('auth').hidden = Boolean(player);
   $('game').hidden = !player;
   $('progress').hidden = !player;
+  $('match-points').textContent = player?.matchPoints ?? '';
+  document.dispatchEvent(new CustomEvent('player', { detail: player ?? null }));
   $('account').textContent = player ? player.name : 'Sign in';
   // Clear the last player's details when signing out.
   if (!player) $('ball-result').textContent = '';
@@ -41,7 +43,7 @@ async function loadBoard() {
   const { players, error } = await api('leaderboard');
   const rows = (players ?? []).map((p, i) => row([i + 1, p.name, p.points]));
   $('leader-rows').replaceChildren(...rows);
-  $('leader-note').textContent = error ?? (rows.length ? '' : 'No balls played yet. Be the first.');
+  $('leader-note').textContent = error ?? (rows.length ? '' : 'No match has been scored yet.');
 }
 
 for (const [outcome, chance] of BALL) {

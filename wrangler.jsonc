@@ -5,5 +5,6 @@
   "assets": { "directory": "./public" },
   "durable_objects": { "bindings": [{ "name": "FEED", "class_name": "Feed" }, { "name": "GAME", "class_name": "Game" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Feed"] }, { "tag": "v2", "new_sqlite_classes": ["Game"] }],
+  "triggers": { "crons": ["17 */3 * * *"] },
   "observability": { "enabled": true }
 }
