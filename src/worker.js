@@ -1,18 +1,18 @@
 import { DurableObject } from 'cloudflare:workers';
-import { listTtl, readFeed, canOpenScorecard } from './feed.js';
+import { listTtl, readFeed, canOpenScorecard, normalise } from './feed.js';
 
 export class Feed extends DurableObject {
   inflight = new Map();
 
   async matches() {
-    return this.shared('matches', () => readFeed({
-      store: this.ctx.storage, env: this.env, key: 'matches', path: 'currentMatches', params: { offset: '0' },
-      ttl: listTtl, limit: 95,
+    return this.shared('scores', () => readFeed({
+      store: this.ctx.storage, env: this.env, key: 'scores', path: 'cricScore',
+      map: normalise, ttl: listTtl, limit: 95,
     }));
   }
 
   async scorecard(id) {
-    const list = await this.ctx.storage.get('matches');
+    const list = await this.ctx.storage.get('scores');
     if (!canOpenScorecard(list?.data, id)) return { data: null, error: 'Scorecard not available for this match.' };
     return this.shared(`card:${id}`, () => readFeed({
       store: this.ctx.storage, env: this.env, key: `card:${id}`, path: 'match_scorecard', params: { id },
