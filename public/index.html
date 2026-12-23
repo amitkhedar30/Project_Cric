@@ -3,21 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Overcall: call the next over</title>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#101b2f">
+  <title>Overcall — Cricket scores and predictions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>Call the next over</h1>
-    <p>Practice mode with simulated balls. Rarer calls earn more.</p>
-    <p class="score">Your points <output id="score">0</output></p>
-    <ol id="balls" aria-live="polite"></ol>
-    <fieldset id="runs"><legend>How many runs?</legend></fieldset>
-    <fieldset id="wicket"><legend>Will a wicket fall?</legend></fieldset>
-    <button id="play" disabled>Lock picks and play over</button>
-    <p id="result" aria-live="polite"></p>
+  <header class="topbar"><a class="brand" href="#top"><span class="brand-mark">O</span> OVERCALL</a><span class="topbar-note">CRICKET, BALL BY BALL</span></header>
+  <main id="top">
+    <section class="intro"><div><p class="eyebrow">YOUR CRICKET CENTRE</p><h1>Follow every run.</h1><p class="intro-copy">Keep a live score at the ground, then test your over predictions.</p></div><div class="intro-ball" aria-hidden="true">●</div></section>
+    <nav class="tabs" aria-label="Cricket features"><button class="tab active" data-view="scoreboard" aria-selected="true">Scoreboard</button><button class="tab" data-view="practice" aria-selected="false">Overcall practice</button></nav>
+
+    <section id="scoreboard-view" class="view">
+      <div class="section-heading"><div><p class="eyebrow">SCORING DESK</p><h2>Live match</h2></div><span class="live-pill"><i></i> IN PROGRESS</span></div>
+      <div class="match-setup card"><label>Batting team<input id="batting-team" maxlength="24" value="Home XI" aria-label="Batting team"></label><span class="vs">vs</span><label>Bowling team<input id="bowling-team" maxlength="24" value="Away XI" aria-label="Bowling team"></label><label class="format-label">Format<select id="match-format"><option value="20">T20 · 20 overs</option><option value="50">ODI · 50 overs</option><option value="90">Test · 90 overs/day</option></select></label></div>
+      <article class="scorecard card" aria-live="polite">
+        <div class="scorecard-top"><div><p class="eyebrow" id="innings-label">1ST INNINGS</p><h2 id="team-name">Home XI</h2></div><button id="reset-match" class="text-button" type="button">Reset match</button></div>
+        <div class="big-score"><strong id="total-score">0/0</strong><span id="overs">0.0 overs</span></div>
+        <div class="score-meta"><span><small>RUN RATE</small><b id="run-rate">0.00</b></span><span><small>EXTRAS</small><b id="extras">0</b></span><span><small>LAST BALL</small><b id="last-ball">—</b></span></div>
+        <p id="match-status" class="match-status">Ready to start. Tap a ball outcome to score.</p>
+        <div class="over-block"><div class="over-title"><h3>Current over</h3><span id="over-count">0 / 6 legal balls</span></div><ol id="current-over" class="ball-track" aria-label="Current over"></ol></div>
+        <div class="scoring-controls"><div class="control-heading"><h3>Record delivery</h3><span>Extras do not count as legal balls</span></div><div class="run-buttons" aria-label="Runs off the bat"><button data-outcome="0">0</button><button data-outcome="1">1</button><button data-outcome="2">2</button><button data-outcome="3">3</button><button class="boundary" data-outcome="4">4</button><button class="boundary" data-outcome="6">6</button><button class="wicket" data-outcome="W">Wicket</button></div><div class="extras-buttons"><button data-outcome="WD">Wide +1</button><button data-outcome="NB">No-ball +1</button><button data-outcome="B">Bye</button><button data-outcome="LB">Leg bye</button></div></div>
+        <div class="scorecard-footer"><p id="innings-summary">No innings completed yet.</p><button id="next-innings" class="secondary-button" type="button">Start second innings <span aria-hidden="true">→</span></button></div>
+      </article>
+      <p class="local-note"><span aria-hidden="true">◉</span> Scores save on this device automatically.</p>
+    </section>
+
+    <section id="practice-view" class="view" hidden>
+      <div class="section-heading"><div><p class="eyebrow">PREDICT THE NEXT OVER</p><h2>Overcall practice</h2></div><div class="points-chip">POINTS <b id="score">0</b></div></div>
+      <article class="practice-card card"><p class="practice-intro">Pick the run range and whether a wicket will fall. Rarer calls earn more.</p><ol id="balls" class="practice-balls" aria-label="Simulated over"></ol><fieldset id="runs"><legend>How many runs?</legend></fieldset><fieldset id="wicket"><legend>Will a wicket fall?</legend></fieldset><button id="play" class="primary-button" disabled>Lock picks and play over</button><p id="result" aria-live="polite" class="practice-result"></p></article>
+    </section>
   </main>
+  <footer>OVER BY OVER, YOUR WAY.</footer>
   <script type="module" src="app.js"></script>
 </body>
 </html>
+
