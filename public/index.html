@@ -36,12 +36,15 @@
     </section>
 
     <section id="fantasy-view" class="view" hidden>
-      <div class="section-heading"><div><p class="eyebrow">CALL THE NEXT BALL</p><h2>Fantasy</h2></div></div>
+      <div class="section-heading"><div><p class="eyebrow">PICK BEFORE THE MATCH</p><h2>Fantasy</h2></div></div>
+      <article class="card game-card"><h3>Upcoming T20 matches</h3><div id="match-list"><p class="practice-intro">Loading…</p></div></article>
+      <article id="editor" class="card game-card" hidden></article>
+      <article id="my-matches-card" class="card game-card" hidden><h3>My match predictions</h3><div id="my-matches"></div><p class="feed-credit">Results from <a href="https://cricsheet.org/" target="_blank" rel="noopener noreferrer">Cricsheet</a> (<a href="https://opendatacommons.org/licenses/by/1-0/" target="_blank" rel="noopener noreferrer">ODC-BY 1.0</a>)</p></article>
       <article class="card game-card">
-        <div id="auth" hidden><h3>Sign in to play</h3><form id="auth-form"><label for="auth-name">Username<input id="auth-name" minlength="3" maxlength="16" required autocomplete="username"></label><label for="auth-password">Password (8 or more characters)<input id="auth-password" type="password" minlength="8" maxlength="72" required autocomplete="current-password"></label><div class="auth-buttons"><button class="secondary-button" value="login">Sign in</button><button class="outline-button" value="signup">Create account</button></div><p id="auth-error" class="join-error" role="alert"></p></form></div>
-        <div id="game" hidden><p class="player-line"><b id="player-name"></b><button id="logout" class="text-button" type="button">Sign out</button></p><p class="practice-intro">What happens on the next ball? A right call adds points, a wrong one takes them away. Balls are simulated.</p><div id="picks" class="picks"></div><p id="ball-result" class="practice-result" aria-live="polite"></p></div>
+        <div id="auth" hidden><h3>Sign in to predict</h3><form id="auth-form"><label for="auth-name">Username<input id="auth-name" minlength="3" maxlength="16" required autocomplete="username"></label><label for="auth-password">Password (8 or more characters)<input id="auth-password" type="password" minlength="8" maxlength="72" required autocomplete="current-password"></label><div class="auth-buttons"><button class="secondary-button" value="login">Sign in</button><button class="outline-button" value="signup">Create account</button></div><p id="auth-error" class="join-error" role="alert"></p></form></div>
+        <div id="game" hidden><p class="player-line"><b id="player-name"></b><button id="logout" class="text-button" type="button">Sign out</button></p><p class="practice-intro">Practice: call a simulated next ball. These points are only for you and don’t affect the leaderboard.</p><div id="picks" class="picks"></div><p id="ball-result" class="practice-result" aria-live="polite"></p></div>
       </article>
-      <article id="progress" class="card game-card" hidden><h3>My progress</h3><p class="practice-intro">Only you can see this.</p><div class="stats"><span><small>POINTS</small><b id="player-points"></b></span><span><small>RANK</small><b id="player-rank"></b></span><span><small>BALLS</small><b id="player-balls"></b></span><span><small>CORRECT</small><b id="player-accuracy"></b></span></div><table class="leaderboard"><thead><tr><th>Your call</th><th>Result</th><th>Points</th></tr></thead><tbody id="history-rows"></tbody></table></article>
+      <article id="progress" class="card game-card" hidden><h3>My progress</h3><p class="practice-intro">Only you can see this.</p><div class="stats"><span><small>MATCH PTS</small><b id="match-points"></b></span><span><small>RANK</small><b id="player-rank"></b></span></div><p class="eyebrow">PRACTICE BALLS</p><div class="stats"><span><small>POINTS</small><b id="player-points"></b></span><span><small>BALLS</small><b id="player-balls"></b></span><span><small>CORRECT</small><b id="player-accuracy"></b></span></div><table class="leaderboard"><thead><tr><th>Your call</th><th>Result</th><th>Points</th></tr></thead><tbody id="history-rows"></tbody></table></article>
       <article class="card game-card"><h3>Leaderboard</h3><table class="leaderboard"><thead><tr><th>#</th><th>Player</th><th>Points</th></tr></thead><tbody id="leader-rows"></tbody></table><p id="leader-note" class="practice-intro"></p></article>
       <div class="section-heading"><div><p class="eyebrow">NOT RANKED</p><h2>Over practice</h2></div><div class="points-chip">POINTS <b id="score">0</b></div></div>
       <article class="practice-card card"><p class="practice-intro">Pick the run range and whether a wicket will fall. Rarer calls earn more.</p><ol id="balls" class="practice-balls" aria-label="Simulated over"></ol><fieldset id="runs"><legend>How many runs?</legend></fieldset><fieldset id="wicket"><legend>Will a wicket fall?</legend></fieldset><button id="play" class="primary-button" disabled>Lock picks and play over</button><p id="result" aria-live="polite" class="practice-result"></p></article>
@@ -50,6 +53,7 @@
   <footer>OVER BY OVER, YOUR WAY.</footer>
   <script type="module" src="app.js"></script>
   <script type="module" src="live.js"></script>
+  <script type="module" src="matches.js"></script>
   <script type="module" src="fantasy.js"></script>
 </body>
 </html>

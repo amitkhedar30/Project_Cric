@@ -1,5 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { cleanName, validPassword, playBall, PICKS } from './rules.js';
+import { CRICSHEET, sameMatch, ballResults, scorePick, zipJson } from './results.js';
+import { PICKS as BALL_PICKS, SLOT, startOf, isOpen } from '../public/match-rules.js';
 import { digest, hashPassword, samePassword, randomHex } from './auth.js';
 
 const COOLDOWN = 1500;
@@ -24,6 +26,11 @@ export class Game extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS history (
       id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, pick TEXT NOT NULL, outcome TEXT NOT NULL, gained INTEGER NOT NULL, at INTEGER NOT NULL)`);
     this.sql.exec('CREATE INDEX IF NOT EXISTS history_user ON history (user_id, id)');
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS fixtures (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL, t1 TEXT NOT NULL, t2 TEXT NOT NULL, start INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'open')`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS predictions (
+      user_id INTEGER NOT NULL, match_id TEXT NOT NULL, slot TEXT NOT NULL, pick TEXT NOT NULL, outcome TEXT, gained INTEGER,
+      PRIMARY KEY (user_id, match_id, slot))`);
     this.sql.exec('CREATE TABLE IF NOT EXISTS attempts (key TEXT NOT NULL, at INTEGER NOT NULL)');
   }
 
@@ -81,13 +88,79 @@ export class Game extends DurableObject {
     return {};
   }
 
-  // Only ever called with the id of the signed-in user.
+  // Only ever called with the id of the signed-in user. The rank counts real match points.
   profile(id) {
     const u = this.one('SELECT name, points, balls, correct FROM users WHERE id = ?', id);
-    const rank = u.balls ? this.one(`SELECT COUNT(*) + 1 AS n FROM users WHERE balls > 0 AND id <> ?
-      AND (points > ? OR (points = ? AND (balls < ? OR (balls = ? AND id < ?))))`, id, u.points, u.points, u.balls, u.balls, id).n : null;
+    const table = this.standings();
+    const at = table.findIndex((row) => row.id === id);
     const history = this.sql.exec('SELECT pick, outcome, gained, at FROM history WHERE user_id = ? ORDER BY id DESC LIMIT 20', id).toArray();
-    return { player: { ...u, rank }, history };
+    return { player: { ...u, matchPoints: at < 0 ? 0 : table[at].points, rank: at < 0 ? null : at + 1 }, history };
+  }
+
+  standings() {
+    return this.sql.exec(`SELECT users.id, users.name, SUM(predictions.gained) AS points
+      FROM predictions JOIN users ON users.id = predictions.user_id
+      WHERE predictions.outcome IS NOT NULL AND predictions.outcome <> 'void'
+      GROUP BY users.id ORDER BY points DESC, users.id ASC`).toArray();
+  }
+
+  async savePicks(token, match, picks) {
+    const user = await this.user(token);
+    if (!user) return signedOut;
+    if (!match || !isOpen(match)) return { status: 409, error: 'Predictions are closed for this match.' };
+    const entries = picks && typeof picks === 'object' ? Object.entries(picks) : null;
+    if (!entries || entries.length > 240 || !entries.every(([slot, pick]) => SLOT.test(slot) && BALL_PICKS.includes(pick))) {
+      return { status: 400, error: 'Those picks are not valid.' };
+    }
+    if (this.one("SELECT 1 FROM fixtures WHERE id = ? AND status <> 'open'", match.id)) return { status: 409, error: 'This match has already been scored.' };
+    const [t1, t2] = match.name.split(' vs ');
+    this.sql.exec(`INSERT INTO fixtures (id, name, t1, t2, start) VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT (id) DO UPDATE SET start = excluded.start`, match.id, match.name, t1, t2 ?? '', startOf(match));
+    this.sql.exec('DELETE FROM predictions WHERE user_id = ? AND match_id = ?', user.id, match.id);
+    for (const [slot, pick] of entries) this.sql.exec('INSERT INTO predictions (user_id, match_id, slot, pick) VALUES (?, ?, ?, ?)', user.id, match.id, slot, pick);
+    return { saved: entries.length };
+  }
+
+  async myPicks(token, matchId) {
+    const user = await this.user(token);
+    if (!user) return signedOut;
+    const match = this.one('SELECT name, start, status FROM fixtures WHERE id = ?', matchId) ?? null;
+    const picks = this.sql.exec('SELECT slot, pick, outcome, gained FROM predictions WHERE user_id = ? AND match_id = ?', user.id, matchId).toArray();
+    const order = (p) => p.slot.split('-').reduce((n, part) => n * 100 + Number(part), 0);
+    return { match, picks: picks.sort((a, b) => order(a) - order(b)) };
+  }
+
+  async myMatches(token) {
+    const user = await this.user(token);
+    if (!user) return signedOut;
+    return { matches: this.sql.exec(`SELECT fixtures.id, name, start, status, COUNT(*) AS picks, COALESCE(SUM(gained), 0) AS points
+      FROM predictions JOIN fixtures ON fixtures.id = predictions.match_id WHERE user_id = ? GROUP BY fixtures.id ORDER BY start DESC LIMIT 20`, user.id).toArray() };
+  }
+
+  // Run on a schedule: scores finished matches once their ball-by-ball file is published.
+  async settle(now = Date.now()) {
+    const due = this.sql.exec("SELECT * FROM fixtures WHERE status = 'open' AND start < ?", now - 3 * 3600_000).toArray();
+    if (!due.length) return;
+    const response = await fetch(this.env.CRICSHEET_URL || CRICSHEET);
+    if (!response.ok) throw new Error(`Cricsheet returned ${response.status}`);
+    const found = new Map(due.map((match) => [match.id, []]));
+    for await (const data of zipJson(await response.arrayBuffer())) {
+      for (const match of due) if (sameMatch(data.info, match)) found.get(match.id).push(ballResults(data));
+    }
+    for (const match of due) {
+      const files = found.get(match.id);
+      // Two files that both fit would be a guess, so wait instead.
+      if (files.length === 1 && files[0].size) {
+        for (const p of this.sql.exec('SELECT user_id, slot, pick FROM predictions WHERE match_id = ?', match.id).toArray()) {
+          const { outcome, gained } = scorePick(p.slot, p.pick, files[0]);
+          this.sql.exec('UPDATE predictions SET outcome = ?, gained = ? WHERE user_id = ? AND match_id = ? AND slot = ?', outcome, gained, p.user_id, match.id, p.slot);
+        }
+        this.sql.exec("UPDATE fixtures SET status = 'settled' WHERE id = ?", match.id);
+      } else if (now - match.start > 14 * 86_400_000) {
+        this.sql.exec("UPDATE predictions SET outcome = 'void', gained = 0 WHERE match_id = ?", match.id);
+        this.sql.exec("UPDATE fixtures SET status = 'void' WHERE id = ?", match.id);
+      }
+    }
   }
 
   async me(token) {
@@ -112,6 +185,6 @@ export class Game extends DurableObject {
 
   // Names and points only; nobody else's progress is sent.
   leaderboard() {
-    return { players: this.sql.exec('SELECT name, points FROM users WHERE balls > 0 ORDER BY points DESC, balls ASC, id ASC LIMIT 20').toArray() };
+    return { players: this.standings().slice(0, 20).map(({ name, points }) => ({ name, points })) };
   }
 }

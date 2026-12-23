@@ -1,3 +1,5 @@
+import { isOpen } from './match-rules.js';
+
 const box = document.getElementById('live-matches');
 const note = document.getElementById('live-note');
 let matches = [];
@@ -15,6 +17,13 @@ const startTime = (m) => m.dateTimeGMT
   ? new Date(`${m.dateTimeGMT.replace(/Z$/, '')}Z`).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
   : 'soon';
 
+const button = (text, onClick) => {
+  const node = el('button', 'text-button', text);
+  node.type = 'button';
+  node.addEventListener('click', onClick);
+  return node;
+};
+
 function matchCard(m) {
   const card = el('article', 'match card');
   card.append(el('p', 'eyebrow', [m.matchType?.toUpperCase(), m.series].filter(Boolean).join(' · ')), el('h3', '', m.name));
@@ -24,6 +33,7 @@ function matchCard(m) {
     card.append(row);
   }
   card.append(el('p', `match-note ${m.group}`, m.group === 'upcoming' ? `Starts ${startTime(m)}` : m.status));
+  if (isOpen(m)) card.append(button('Predict balls', () => document.dispatchEvent(new CustomEvent('predict', { detail: { id: m.id, fixtures: matches } }))));
   if (m.group !== 'upcoming') {
     const button = el('button', 'text-button', openId === m.id ? 'Hide scorecard' : 'Scorecard');
     button.type = 'button';

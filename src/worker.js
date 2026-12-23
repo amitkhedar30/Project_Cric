@@ -30,6 +30,10 @@ export class Feed extends DurableObject {
 }
 
 export default {
+  async scheduled(controller, env) {
+    await env.GAME.get(env.GAME.idFromName('global')).settle();
+  },
+
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/game/')) return game(request, env, url.pathname.slice('/api/game/'.length));
@@ -57,6 +61,12 @@ async function game(request, env, action) {
   else if (post && action === 'signup') result = await stub.signup(body?.name, body?.password, ip);
   else if (post && action === 'login') result = await stub.login(body?.name, body?.password, ip);
   else if (post && action === 'logout') result = await stub.logout(token);
+  else if (post && action === 'picks') {
+    // The start time comes from the score feed, never from the browser.
+    const { data } = await env.FEED.get(env.FEED.idFromName('global')).matches();
+    result = await stub.savePicks(token, data?.find((m) => m.id === body?.matchId) ?? null, body?.picks);
+  } else if (!post && action === 'picks') result = await stub.myPicks(token, new URL(request.url).searchParams.get('match') ?? '');
+  else if (!post && action === 'mymatches') result = await stub.myMatches(token);
   else if (post && action === 'predict') result = await stub.predict(token, body?.pick);
   else return json({ error: 'Not found' }, 404);
   const { status = 200, token: session, ...payload } = result;

@@ -24,10 +24,17 @@ The free plan allows 100 requests a day, so the Worker caches results (5 minutes
 30 minutes otherwise) and stops at 95. For local runs, put the key in `.dev.vars`.
 
 ## Fantasy
+**Match predictions (ranked).** For upcoming T20 matches, players pick the outcome of any of the 240 legal balls.
+Picks close 5 minutes before the scheduled start. Every 3 hours a cron job scores finished matches from
+[Cricsheet](https://cricsheet.org/) ball-by-ball files (ODC-BY 1.0). Balls never bowled are void. Matches with no
+file after 14 days are void. Wides, no-balls and super overs don't count.
+
+**Practice (not ranked).** Simulated next ball.
+
 Players sign in with a username and password (PBKDF2 hashes, 30-day HttpOnly session cookie). Each player sees only
-their own progress; the leaderboard shows names and points. The server simulates and scores every ball.
-Limits: 120 balls per player a day, 5 new accounts per network a day, 5 wrong passwords per 15 minutes.
+their own progress; the leaderboard shows names and match points. The server scores everything.
+Limits: 120 practice balls per player a day, 5 new accounts per network a day, 5 wrong passwords per 15 minutes.
 Points have no money or prize value.
 
 ## Not built yet
-Password reset, account deletion, real ball-by-ball data, ball-by-ball commentary, name moderation.
+Password reset, account deletion, live ball-by-ball data, ball-by-ball commentary, name moderation.
