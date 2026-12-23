@@ -1,21 +1,23 @@
 # Overcall
-Predict the runs and wickets in an over. Practice mode only, with placeholder chances.
+
+Overcall has a browser-based cricket scoreboard and a practice game for predicting runs and wickets in an over.
+
+## Scoreboard
+
+Record runs, wickets, wides, no-balls, byes, and leg byes ball by ball. The scoreboard tracks the innings total, overs, run rate, extras, and current over, and it saves the match on the current device. Start a second innings after the first is complete or when you are ready to switch.
+
+The scoreboard is a manual scorer. It does not fetch live match data from an external provider.
 
 ## Run
+
     npm test
     npx serve public
 
-## Push to GitHub
-Create an empty repository on github.com, then in this folder:
-
-    git init && git add . && git commit -m "Practice mode"
-    git branch -M main
-    git remote add origin https://github.com/YOUR_NAME/overcall.git
-    git push -u origin main
-
 ## Deploy
-In Cloudflare, create a Pages project from the repo. No build command; output directory: public.
 
-## Not built yet
-Login, saved scores, live data, server-side lock times, ratings, leaderboard.
-Scores are computed in the browser, so move scoring to the server before any leaderboard.
+In Cloudflare, create a Pages project from the repo. No build command; output directory: `public`.
+
+## Practice mode
+
+Practice mode uses placeholder per-ball chances. Scores are computed in the browser, so move scoring to the server before adding a leaderboard.
+
