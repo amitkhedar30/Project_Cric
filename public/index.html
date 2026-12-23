@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overcall: call the next over</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Call the next over</h1>
+    <p>Practice mode with simulated balls. Rarer calls earn more.</p>
+    <p class="score">Your points <output id="score">0</output></p>
+    <ol id="balls" aria-live="polite"></ol>
+    <fieldset id="runs"><legend>How many runs?</legend></fieldset>
+    <fieldset id="wicket"><legend>Will a wicket fall?</legend></fieldset>
+    <button id="play" disabled>Lock picks and play over</button>
+    <p id="result" aria-live="polite"></p>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
